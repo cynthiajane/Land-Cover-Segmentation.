@@ -15,14 +15,39 @@ upper_green = np.array([85, 255, 255])
 
 vegetation_mask = cv2.inRange(hsv, lower_green, upper_green)
 
-# Create a 5x5 kernel
-kernel = np.ones((5, 5), np.uint8)
 
-# Apply morphological operations
-erosion = cv2.erode(vegetation_mask, kernel, iterations=1)
-dilation = cv2.dilate(vegetation_mask, kernel, iterations=1)
-opening = cv2.morphologyEx(vegetation_mask, cv2.MORPH_OPEN, kernel)
-closing = cv2.morphologyEx(vegetation_mask, cv2.MORPH_CLOSE, kernel)
+kernel_sizes = [3, 5, 9]
+
+plt.figure(figsize=(12, 10))
+
+for i, size in enumerate(kernel_sizes):
+    kernel = np.ones((size, size), np.uint8)
+
+    opened = cv2.morphologyEx(
+        vegetation_mask,
+        cv2.MORPH_OPEN,
+        kernel
+    )
+
+    plt.subplot(3, 2, 2*i + 1)
+    plt.imshow(opened, cmap="gray")
+    plt.title(f"Opening - {size}x{size}")
+    plt.axis("off")
+
+    closed = cv2.morphologyEx(
+        vegetation_mask,
+        cv2.MORPH_CLOSE,
+        kernel
+    )
+
+    plt.subplot(3, 2, 2*i + 2)
+    plt.imshow(closed, cmap="gray")
+    plt.title(f"Closing - {size}x{size}")
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
 
 # Display results
 titles = ["Original Mask", "Erosion", "Dilation", "Opening", "Closing"]
